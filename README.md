@@ -57,5 +57,5 @@ The target language is not a setting you must find: `RU`, `DE`, `EN` sit in the 
 
 ## Docs
 
-- `docs/DEVELOPMENT.md` — models, prompt rules, tests, verification and removal
+- `docs/development.md` — models, prompt rules, tests, verification and removal
 - `LICENSE` — MIT
