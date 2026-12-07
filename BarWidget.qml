@@ -16,8 +16,9 @@ BarWidget {
   id: root
   moduleName: "L1-translator"
 
-  // The mark is the plugin's own L1 monogram, drawn from the PNG whose ink the
-  // bar can show: light ink on a dark bar, dark ink on a light one. The `icon`
+  // The mark is the plugin's own L1, drawn from the PNG whose ink the bar can
+  // show: l1-icon-light.png (light ink) on a dark bar, l1-icon-dark.png (dark
+  // ink) on a light one. The `icon`
   // setting still overrides it with a font glyph, for a bar that cannot draw an
   // image or a font that carries a better sign.
   readonly property string iconGlyph: setting("icon", "")
@@ -25,7 +26,7 @@ BarWidget {
   readonly property color markInk: root.bar && root.bar.barForeground !== undefined
     ? root.bar.barForeground : Commons.Color.foreground
   readonly property bool lightInk: Model.isLightInk(root.markInk.r, root.markInk.g, root.markInk.b)
-  readonly property url markSource: Qt.resolvedUrl(root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
+  readonly property url markSource: Qt.resolvedUrl(root.lightInk ? "l1-icon-light.png" : "l1-icon-dark.png")
   // Twelve logical pixels — the shell's own glyph size, so the mark sits level
   // with the icons beside it. Measured on a strip of ink heights 9 to 16, the
   // drawing resolves as L1 from 12 up; heavier marks in this bar read as too

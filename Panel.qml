@@ -96,7 +96,7 @@ Panel {
   readonly property bool lightInk: Model.isLightInk(
     root.barForeground.r, root.barForeground.g, root.barForeground.b)
   readonly property url markSource: Qt.resolvedUrl(
-    root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
+    root.lightInk ? "l1-icon-light.png" : "l1-icon-dark.png")
   // The header mark fits the chip row's own height, so it reads at the weight of
   // the chips beside it instead of over them.
   readonly property int headerMarkHeight: root.iconSide

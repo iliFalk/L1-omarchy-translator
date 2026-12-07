@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Rasterise icon.svg into the two inks the plugin needs.
+"""Rasterise l1-icon.svg into the two inks the plugin needs.
 
 The omarchy bar draws an icon-font glyph or an image, never an SVG of the
 plugin's own, so the mark ships as a PNG. A monochrome mark needs one file per
 ink: light ink for a dark bar, dark ink for a light one. Both come from
-`icon.svg`, the source of truth beside them.
+`l1-icon.svg`, the source of truth beside them.
 
 The PNG is cropped to the ink, not to the source's square viewBox: the bar draws
 an image at its ink size, so a margin baked into the file would shrink the mark
 twice. The crop keeps the mark's aspect ratio, and the widget sizes its box from
-that ratio (`Model.markAspect`).
+that ratio (`Model.markAspect`). `l1-icon-light.png` carries light ink for a dark
+bar, `l1-icon-dark.png` dark ink for a light one.
 
     /usr/bin/python3 scripts/make-icon.py
 
@@ -24,14 +25,15 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SOURCE = REPO / 'icon.svg'
+SOURCE = REPO / 'l1-icon.svg'
 WIDTH = 512
 # The ink box inside the source's 1024 viewBox, measured from a render of
-# icon.svg (the alpha bounding box, in source units). Re-measure after editing
+# l1-icon.svg (the alpha bounding box, in source units). Re-measure after editing
 # paths: render the SVG at 512 px and double the box that the alpha channel gives.
-INK_BOX = (191, 168, 640, 634)
+INK_BOX = (131, 180, 762, 645)
 PAD = 0.02
-INKS = (('icon-on-dark.png', '#f5f5f5'), ('icon-on-light.png', '#101315'))
+# light ink is what a dark bar shows, dark ink what a light bar shows
+INKS = (('l1-icon-light.png', '#f5f5f5'), ('l1-icon-dark.png', '#101315'))
 
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><style>

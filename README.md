@@ -64,7 +64,7 @@ The three chips are a ring, not three buttons: the highlighted chip is the langu
 
 ## The mark
 
-The bar and the popup carry the plugin's own mark, an `L1` monogram from `icon.svg`. The bar needs an image or an icon-font glyph, so the monogram ships as two PNGs and the widget picks the ink the theme needs: `icon-on-dark.png` on a dark bar, `icon-on-light.png` on a light one. `python3 scripts/make-icon.py` rebuilds both from the SVG.
+The bar and the popup carry the plugin's own mark, an `L1` mark from `l1-icon.svg`. The bar needs an image or an icon-font glyph, so the monogram ships as two PNGs and the widget picks the ink the theme needs: `l1-icon-light.png` on a dark bar, `l1-icon-dark.png` on a light one. `python3 scripts/make-icon.py` rebuilds both from the SVG.
 
 - `markSize` in the bar's `shell.json` entry sets the mark's height in pixels; the default is the bar's icon size (12), and the width follows the mark's own ratio.
 - `icon` in the same entry puts a font glyph on the bar instead of the monogram, for a theme that cannot draw an image.

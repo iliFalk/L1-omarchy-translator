@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+ <g fill="#000000">
+  <!-- The bracket over the pair -->
+  <path d="M131 180 H893 L831 255 H193 Z"/>
+  <path d="M270 261 H330 V327 H270 Z
+   M693 261 H754 V327 H693 Z"/>
+  <!-- The frame under it -->
+  <path d="M185 327 H839 L800 372 H225 Z"/>
+  <!-- L and 1 with their feet -->
+  <path d="M267 378 H333 V768 H455
+   L507 825 H216 L267 768 Z"/>
+  <path d="M686 378 H758 V761
+   L818 825 H618 L686 761 Z"/>
+ </g>
+</svg>
