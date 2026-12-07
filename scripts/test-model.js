@@ -10,7 +10,7 @@ const names = [
   'instructionPrompt', 'isShortPhrase', 'stripStress', 'requestBody', 'parseReply',
   'errorFromBody', 'cleanText', 'preview', 'makeEntry', 'parseHistory', 'pushHistory',
   'parseConfig', 'completionsUrl', 'modelLabel', 'pairCode', 'stripNoise',
-  'defaultEndpoint', 'defaultMaxChars', 'stampLabel', 'isLightInk', 'nextChip', 'languages'
+  'defaultEndpoint', 'defaultMaxChars', 'stampLabel', 'isLightInk', 'nextChip', 'languages', 'markAspect'
 ]
 const mod = new Function(src + '\nreturn {' + names.join(',') + '};')()
 
@@ -148,6 +148,10 @@ let at = 'en'
 for (let i = 0; i < 6; i++) { at = mod.nextChip(at); ring.push(at) }
 check('six clicks cycle the ring', ring, ['ru', 'de', 'en', 'ru', 'de', 'en'])
 check('the ring is the three visible chips', mod.languages().length, 3)
+
+// ---- the mark's ratio (the PNG is cropped to the ink, not to a square)
+check('the mark is wider than it is tall', mod.markAspect() > 1, true)
+check('the ratio matches the shipped PNG', Math.abs(mod.markAspect() - 512 / 323) < 0.01, true)
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

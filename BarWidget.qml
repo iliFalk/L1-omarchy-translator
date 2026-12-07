@@ -33,6 +33,9 @@ BarWidget {
     var asked = Number(setting("markSize", 0))
     return asked > 0 ? asked : Style.bar.iconCanvas
   }
+  // The mark is not square: its box takes the height `markSize` promises and
+  // the width its own ratio gives, so it is painted at the size it was drawn at.
+  readonly property real markWidth: Math.round(root.markSize * Model.markAspect())
   readonly property string tooltipLine: panelLoader.item ? panelLoader.item.tooltipLine : ""
 
   // ---- Panel lifecycle. Bar.findPanelWidget needs open/close/opened on the
@@ -72,7 +75,7 @@ BarWidget {
 
   implicitWidth: root.glyphMark
     ? button.implicitWidth
-    : root.markSize + Style.space(10)
+    : root.markWidth + Style.space(10)
   implicitHeight: button.implicitHeight
 
   onBarChanged: injectPanel()
@@ -122,9 +125,9 @@ BarWidget {
     anchors.centerIn: parent
     visible: !root.glyphMark
     source: root.markSource
-    sourceSize.width: root.markSize * 2
+    sourceSize.width: root.markWidth * 2
     sourceSize.height: root.markSize * 2
-    width: root.markSize
+    width: root.markWidth
     height: root.markSize
     fillMode: Image.PreserveAspectFit
     smooth: true

@@ -103,6 +103,16 @@ function nextChip(code) {
   return LANGUAGES[(at + 1) % LANGUAGES.length].code
 }
 
+// The mark's ink ratio (width / height), measured from icon.svg and baked into
+// the two PNGs. The bar and the header size their box from it, so `markSize`
+// means the height the mark is actually painted at, not a square it is fitted
+// into.
+var MARK_ASPECT = 1.585
+
+function markAspect() {
+  return MARK_ASPECT
+}
+
 // The picker filters on the code and on the English name at once. A code
 // prefix is a deliberate address, so those rows come first: typing "fr" must
 // not put Afrikaans above French.

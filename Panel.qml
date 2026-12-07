@@ -97,7 +97,11 @@ Panel {
     root.barForeground.r, root.barForeground.g, root.barForeground.b)
   readonly property url markSource: Qt.resolvedUrl(
     root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
-  readonly property int headerMarkSize: Math.round(root.iconSide * 1.2)
+  // The header box is the input field's height wide; the mark fits it and keeps
+  // its own ratio, so it reads at the same weight as the chips beside it.
+  readonly property int headerMarkWidth: root.fieldHeight
+  readonly property int headerMarkHeight: Math.round(
+    root.headerMarkWidth / Model.markAspect())
 
   readonly property string configPath: Quickshell.env("HOME")
     + "/.config/omarchy/plugins/" + root.moduleName + "/config.json"
@@ -623,10 +627,10 @@ Panel {
               anchors.centerIn: parent
               visible: !root.glyphMark
               source: root.markSource
-              sourceSize.width: root.headerMarkSize * 2
-              sourceSize.height: root.headerMarkSize * 2
-              width: root.headerMarkSize
-              height: root.headerMarkSize
+              sourceSize.width: root.headerMarkWidth * 2
+              sourceSize.height: root.headerMarkHeight * 2
+              width: root.headerMarkWidth
+              height: root.headerMarkHeight
               fillMode: Image.PreserveAspectFit
               smooth: true
               // Service ink, like the pair line under it, and never brighter

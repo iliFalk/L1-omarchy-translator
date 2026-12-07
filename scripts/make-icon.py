@@ -6,10 +6,10 @@ plugin's own, so the mark ships as a PNG. A monochrome mark needs one file per
 ink: light ink for a dark bar, dark ink for a light one. Both come from
 `icon.svg`, the source of truth beside them.
 
-The PNG is cropped to the ink: the source keeps its own square viewBox with
-generous margins, and an image is drawn at its ink size in the bar. So the
-viewBox is narrowed to the measured ink box here, and the mark is fitted into
-the canvas at FIT of its side.
+The PNG is cropped to the ink, not to the source's square viewBox: the bar draws
+an image at its ink size, so a margin baked into the file would shrink the mark
+twice. The crop keeps the mark's aspect ratio, and the widget sizes its box from
+that ratio (`Model.markAspect`).
 
     /usr/bin/python3 scripts/make-icon.py
 
@@ -25,18 +25,18 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / 'icon.svg'
-SIZE = 512
-FIT = 0.96
-INKS = (('icon-on-dark.png', '#f5f5f5'), ('icon-on-light.png', '#101315'))
+WIDTH = 512
 # The ink box inside the source's 1024 viewBox, measured from a render of
-# icon.svg (2x the 512 px render's alpha bounding box 43,55 461x396... see repo
-# history). Re-measure with scripts/make-icon.py --measure after editing paths.
-INK_BOX = (86, 110, 836, 792)
+# icon.svg (the alpha bounding box, in source units). Re-measure after editing
+# paths: render the SVG at 512 px and double the box that the alpha channel gives.
+INK_BOX = (184, 300, 656, 414)
+PAD = 0.02
+INKS = (('icon-on-dark.png', '#f5f5f5'), ('icon-on-light.png', '#101315'))
 
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><style>
 html, body {{ margin: 0; padding: 0; background: transparent; }}
-svg {{ display: block; width: {size}px; height: {size}px; }}
+svg {{ display: block; width: {width}px; height: {height}px; }}
 </style></head><body>{svg}</body></html>
 """
 
@@ -45,18 +45,23 @@ def tint(source, ink):
     return re.sub(r'fill="#[0-9a-fA-F]+"', 'fill="%s"' % ink, source)
 
 
-def tight(svg_text):
-    """Narrow the viewBox to the ink, plus a hair, and keep the aspect ratio."""
+def ink_height():
+    return int(round(WIDTH * INK_BOX[3] / INK_BOX[2]))
+
+
+def crop_to_ink(svg_text):
+    """Narrow the viewBox to the ink, with a hair of padding on each side."""
     x, y, w, h = INK_BOX
-    side = max(w, h) * 1.04
-    view = '%.1f %.1f %.1f %.1f' % (x - (side - w) / 2, y - (side - h) / 2, side, side)
+    view = '%.1f %.1f %.1f %.1f' % (x - w * PAD, y - h * PAD, w * (1 + 2 * PAD), h * (1 + 2 * PAD))
     svg = re.sub(r'viewBox="[^"]*"', 'viewBox="%s"' % view, svg_text, count=1)
-    svg = re.sub(r'<svg([^>]*)>', r'<svg\1 preserveAspectRatio="xMidYMid meet">', svg, count=1)
+    svg = re.sub(r'width="\d+" height="\d+"',
+                 'width="%d" height="%d"' % (WIDTH, ink_height()), svg, count=1)
     return svg
 
 
 def rasterise(svg_text, path):
-    page = PAGE.format(size=SIZE, svg=svg_text)
+    height = ink_height()
+    page = PAGE.format(width=WIDTH, height=height, svg=svg_text)
     with tempfile.TemporaryDirectory(dir=str(REPO)) as work:
         html = Path(work) / 'mark.html'
         html.write_text(page, encoding='utf-8')
@@ -64,14 +69,14 @@ def rasterise(svg_text, path):
         svg_file.write_text(svg_text, encoding='utf-8')
         rsvg = shutil.which('rsvg-convert')
         if rsvg:
-            subprocess.run([rsvg, '-w', str(SIZE), '-h', str(SIZE), '-o', str(path), str(svg_file)],
-                           check=True)
+            subprocess.run([rsvg, '-w', str(WIDTH), '-h', str(height), '-o', str(path),
+                            str(svg_file)], check=True)
             return 'rsvg-convert'
         chromium = shutil.which('chromium') or shutil.which('chromium-browser')
         if chromium:
             subprocess.run([chromium, '--headless', '--disable-gpu', '--hide-scrollbars',
                             '--default-background-color=00000000',
-                            '--window-size=%d,%d' % (SIZE, SIZE),
+                            '--window-size=%d,%d' % (WIDTH, height),
                             '--screenshot=%s' % path, html.as_uri()],
                            check=True, capture_output=True)
             return 'chromium'
@@ -82,8 +87,9 @@ def main():
     source = SOURCE.read_text(encoding='utf-8')
     for name, ink in INKS:
         target = REPO / name
-        tool = rasterise(tight(tint(source, ink)), target)
-        print('%-20s %s  %d px  %s' % (name, ink, SIZE, tool))
+        tool = rasterise(crop_to_ink(tint(source, ink)), target)
+        print('%-20s %s  %dx%d  aspect %.3f  %s'
+              % (name, ink, WIDTH, ink_height(), INK_BOX[2] / INK_BOX[3], tool))
     return 0
 
 
