@@ -114,6 +114,18 @@ function languageShort(code) {
   return String(code || "").toUpperCase()
 }
 
+// Which of the two mark inks a theme needs. The PNG is monochrome, so one
+// decision covers the whole bar: a bright foreground takes the light ink, a
+// dark one the dark ink. Perceived brightness (Rec. 709), because a saturated
+// colour has to land where a human eye puts it, not where a channel average does.
+function isLightInk(red, green, blue) {
+  var r = Number(red)
+  var g = Number(green)
+  var b = Number(blue)
+  if (isNaN(r) || isNaN(g) || isNaN(b)) return true
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
+}
+
 // A configured object with every key present, so callers never test for
 // undefined. A malformed file yields the defaults plus an empty key, which
 // the panel reports as a missing key rather than a crash.

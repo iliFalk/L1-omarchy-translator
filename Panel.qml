@@ -85,6 +85,17 @@ Panel {
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property int fieldLimit: config.maxChars > 0 ? config.maxChars : 2000
 
+  // The mark beside the language chips: the plugin's own L1 monogram, in the
+  // ink the bar's foreground needs. `icon` overrides it with a font glyph, the
+  // same setting the bar itself reads.
+  readonly property string iconGlyph: root.setting("icon", "")
+  readonly property bool glyphMark: root.iconGlyph !== ""
+  readonly property bool lightInk: Model.isLightInk(
+    root.barForeground.r, root.barForeground.g, root.barForeground.b)
+  readonly property url markSource: Qt.resolvedUrl(
+    root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
+  readonly property int headerMarkSize: Math.round(root.iconSide * 1.2)
+
   readonly property string configPath: Quickshell.env("HOME")
     + "/.config/omarchy/plugins/" + root.moduleName + "/config.json"
   readonly property string historyPath: Quickshell.env("HOME")
@@ -501,23 +512,37 @@ Panel {
           width: parent.width
           height: Math.max(root.iconSide, langRow.height)
 
-          Text {
+          Item {
             id: widgetMark
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             width: root.fieldHeight
             height: root.iconSide
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            leftPadding: 0
-            rightPadding: 0
-            topPadding: 0
-            bottomPadding: 0
-            text: "\u6587"
-            textFormat: Text.PlainText
-            color: root.dimForeground
-            font.family: root.contentFontFamily
-            font.pixelSize: Style.font.subtitle
+
+            Text {
+              anchors.centerIn: parent
+              visible: root.glyphMark
+              text: root.iconGlyph
+              textFormat: Text.PlainText
+              color: root.dimForeground
+              font.family: root.contentFontFamily
+              font.pixelSize: Style.font.subtitle
+            }
+
+            Image {
+              anchors.centerIn: parent
+              visible: !root.glyphMark
+              source: root.markSource
+              sourceSize.width: root.headerMarkSize * 2
+              sourceSize.height: root.headerMarkSize * 2
+              width: root.headerMarkSize
+              height: root.headerMarkSize
+              fillMode: Image.PreserveAspectFit
+              smooth: true
+              // Service ink, like the pair line under it, and never brighter
+              // than the chips beside it.
+              opacity: 0.75
+            }
           }
 
           Row {

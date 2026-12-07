@@ -10,7 +10,7 @@ const names = [
   'instructionPrompt', 'isShortPhrase', 'stripStress', 'requestBody', 'parseReply',
   'errorFromBody', 'cleanText', 'preview', 'makeEntry', 'parseHistory', 'pushHistory',
   'parseConfig', 'completionsUrl', 'modelLabel', 'pairCode', 'stripNoise',
-  'defaultEndpoint', 'defaultMaxChars', 'stampLabel'
+  'defaultEndpoint', 'defaultMaxChars', 'stampLabel', 'isLightInk'
 ]
 const mod = new Function(src + '\nreturn {' + names.join(',') + '};')()
 
@@ -128,6 +128,13 @@ check('junk stamp shows nothing', mod.stampLabel('x'), '')
 check('today shows the time', /^\d{2}:\d{2}$/.test(mod.stampLabel(Date.now())), true)
 check('older shows day and time',
   /^\d{2}\.\d{2} \d{2}:\d{2}$/.test(mod.stampLabel(Date.now() - 3 * 86400000)), true)
+
+// ---- the mark ink follows the bar's foreground
+check('a bright foreground takes the light ink', mod.isLightInk(0.79, 0.80, 0.80), true)
+check('a dark foreground takes the dark ink', mod.isLightInk(0.06, 0.07, 0.08), false)
+check('white takes the light ink', mod.isLightInk(1, 1, 1), true)
+check('black takes the dark ink', mod.isLightInk(0, 0, 0), false)
+check('a missing colour keeps the light ink', mod.isLightInk(undefined, undefined, undefined), true)
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

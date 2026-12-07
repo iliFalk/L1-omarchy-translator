@@ -2,9 +2,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
+import "Model.js" as Model
 
-// Translator entry point for the bar: one glyph, a popout panel, and the IPC
+// Translator entry point for the bar: one mark, a popout panel, and the IPC
 // routes a caller may use.
 //
 // Click opens the panel; the panel reads the primary selection itself when it
@@ -14,10 +16,23 @@ BarWidget {
   id: root
   moduleName: "L1-translator"
 
-  // A glyph from the bundled Nerd Font; override with {"icon": "..."} in the
-  // shell.json entry when a theme's font lacks it. The default is the mark the
-  // panel header carries, so the bar and the popup show the same sign.
-  readonly property string iconGlyph: setting("icon", "\u6587")
+  // The mark is the plugin's own L1 monogram, drawn from the PNG whose ink the
+  // bar can show: light ink on a dark bar, dark ink on a light one. The `icon`
+  // setting still overrides it with a font glyph, for a bar that cannot draw an
+  // image or a font that carries a better sign.
+  readonly property string iconGlyph: setting("icon", "")
+  readonly property bool glyphMark: root.iconGlyph !== ""
+  readonly property color markInk: root.bar && root.bar.barForeground !== undefined
+    ? root.bar.barForeground : Commons.Color.foreground
+  readonly property bool lightInk: Model.isLightInk(root.markInk.r, root.markInk.g, root.markInk.b)
+  readonly property url markSource: Qt.resolvedUrl(root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
+  // Sixteen logical pixels — the shell's icon canvas. At the shell's glyph
+  // target of 12 this drawing's strokes land under a pixel wide and it reads as
+  // a blob, so the mark takes the whole canvas instead of the glyph size.
+  readonly property int markSize: {
+    var asked = Number(setting("markSize", 0))
+    return asked > 0 ? asked : Style.bar.iconCanvas
+  }
   readonly property string tooltipLine: panelLoader.item ? panelLoader.item.tooltipLine : ""
 
   // ---- Panel lifecycle. Bar.findPanelWidget needs open/close/opened on the
@@ -55,7 +70,9 @@ BarWidget {
     if ("hostWidget" in target) target.hostWidget = root
   }
 
-  implicitWidth: button.implicitWidth
+  implicitWidth: root.glyphMark
+    ? button.implicitWidth
+    : root.markSize + Style.space(10)
   implicitHeight: button.implicitHeight
 
   onBarChanged: injectPanel()
@@ -89,11 +106,27 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
+    // The label stays empty while the image is the mark: the button is the hit
+    // area, the tooltip host and the bar's click registration, nothing else.
     text: root.iconGlyph
+    keepSpace: true
     tooltipText: root.tooltipLine !== "" ? root.tooltipLine : "Translate · SUPER+Y"
 
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.LeftButton) root.toggle()
     }
+  }
+
+  Image {
+    id: mark
+    anchors.centerIn: parent
+    visible: !root.glyphMark
+    source: root.markSource
+    sourceSize.width: root.markSize * 2
+    sourceSize.height: root.markSize * 2
+    width: root.markSize
+    height: root.markSize
+    fillMode: Image.PreserveAspectFit
+    smooth: true
   }
 }

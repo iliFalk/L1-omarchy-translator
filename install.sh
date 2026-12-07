@@ -59,7 +59,7 @@ if [[ $mode == uninstall ]]; then
   exit $status
 fi
 
-files=(manifest.json BarWidget.qml Panel.qml IconButton.qml Model.js README.md LICENSE)
+files=(manifest.json BarWidget.qml Panel.qml IconButton.qml Model.js icon.svg icon-on-dark.png icon-on-light.png README.md LICENSE)
 for file in "${files[@]}"; do
   if [[ ! -f "$here/$file" ]]; then
     printf 'Cannot continue: %s/%s is missing.\n' "$here" "$file" >&2

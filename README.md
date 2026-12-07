@@ -38,7 +38,7 @@ To remove the widget: `bash start.sh --uninstall`. It disables the plugin, remov
 | Where | What it does |
 |---|---|
 | `SUPER+Y` | translates the highlighted text and opens the popup |
-| bar glyph | opens the popup with the text from before |
+| bar mark | opens the popup with the text from before |
 | paste icon | fills the line from the clipboard and translates at once |
 | copy icon | copies the translation again |
 | ⇄ on the pair line | translates the answer back, and the pair turns round |
@@ -54,10 +54,17 @@ The target language is not a setting you must find: `RU`, `DE`, `EN` sit in the 
 |---|---|
 | `~/.config/omarchy/plugins/L1-translator/config.json` | `apiKey`, `model`, `fallbackModel`, `endpoint`, `maxChars` |
 | the popup's gear icon | the same five fields, and a searchable list of 42 target languages |
-| the widget entry in `shell.json` | target language, bar glyph, nothing else |
+| the widget entry in `shell.json` | target language, the mark (`icon`, `markSize`), nothing else |
 | `~/.local/state/omarchy/L1-translator-history.json` | the last twenty pairs, with pair and time |
 
 `endpoint` takes any OpenAI-compatible base (`https://host/v1`) or the full chat path, so the widget is not tied to one provider: change the address together with the key and the model name.
+
+## The mark
+
+The bar and the popup carry the plugin's own mark, an `L1` monogram from `icon.svg`. The bar needs an image or an icon-font glyph, so the monogram ships as two PNGs and the widget picks the ink the theme needs: `icon-on-dark.png` on a dark bar, `icon-on-light.png` on a light one. `python3 scripts/make-icon.py` rebuilds both from the SVG.
+
+- `markSize` in the bar's `shell.json` entry sets the mark's height in pixels; the default is the bar's icon canvas (16), because the drawing's strokes vanish below that.
+- `icon` in the same entry puts a font glyph on the bar instead of the monogram, for a theme that cannot draw an image.
 
 ## Docs
 

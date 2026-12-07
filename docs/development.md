@@ -7,13 +7,16 @@ The README is the page a stranger reads once. This file carries the rest.
 | Path | Role |
 |---|---|
 | `manifest.json` | Plugin manifest, `bar-widget` kind, entry point `BarWidget.qml` |
-| `BarWidget.qml` | Bar glyph, panel host, IPC routes, selection reader |
+| `BarWidget.qml` | Bar mark, panel host, IPC routes, selection reader |
 | `Panel.qml` | Popup: input, translation, settings, language picker, history |
 | `IconButton.qml` | One icon: frame, hover and pressed fill, glyph, optical offset, click |
+| `icon.svg` | The L1 mark, source of truth for the two PNGs |
+| `icon-on-dark.png`, `icon-on-light.png` | The same mark in the two inks, 512 px, transparent |
 | `Model.js` | Request building, reply parsing, language and history helpers |
 | `install.sh` | Copies the files into the plugin directory and places the widget |
-| `scripts/test-model.js` | Execution test for `Model.js`, 64 assertions |
+| `scripts/test-model.js` | Execution test for `Model.js`, 69 assertions |
 | `scripts/qml-binding-check.py` | Fails on one property bound twice in one object |
+| `scripts/make-icon.py` | Renders `icon.svg` into both inks |
 
 `Panel.qml` is loaded by `BarWidget.qml` through a `Loader`, so the manifest
 declares one kind, not two.
@@ -65,6 +68,24 @@ plugin's own `ShellIpc` target is not reachable from the CLI on this shell, so
 the panel is reached through the host route `omarchy-shell shell toggle
 L1-translator`. The widget exposes no route of its own, and none that reads the
 selection.
+
+## The mark
+
+`icon.svg` is the source of truth. The bar draws an icon-font glyph or an image, never
+an SVG file of the plugin's own, so `scripts/make-icon.py` renders the mark into two
+PNGs — light ink for a dark bar, dark ink for a light one — and the widget picks one
+by the bar's foreground: `Model.isLightInk` on its Rec. 709 brightness.
+
+- The PNG keeps the ink tight to the canvas: the bar draws an image at its ink size,
+  so the source's own margins would shrink the mark twice.
+- The bar draws it at `Style.bar.iconCanvas` (16) instead of the glyph target (12):
+  measured on a strip at 12/14/16/18/20/24 px, the drawing's strokes fall under a
+  pixel at 12 and the mark reads as a blob from 16 up. `markSize` in the `shell.json`
+  entry overrides the height.
+- The popup header draws the same file at `iconSide * 1.2`, at 75 % opacity, so it
+  stays service ink like the pair line under it.
+- `icon` in the `shell.json` entry puts a font glyph in both places instead, and is
+  the fallback when a theme cannot draw an image.
 
 ## The pair line carries one action
 
