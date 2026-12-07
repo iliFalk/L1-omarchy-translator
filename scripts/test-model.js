@@ -9,7 +9,8 @@ const names = [
   'languageList', 'models', 'styleForModel', 'detectSource', 'resolvePair',
   'instructionPrompt', 'isShortPhrase', 'stripStress', 'requestBody', 'parseReply',
   'errorFromBody', 'cleanText', 'preview', 'makeEntry', 'parseHistory', 'pushHistory',
-  'parseConfig', 'completionsUrl', 'modelLabel', 'pairCode', 'stripNoise'
+  'parseConfig', 'completionsUrl', 'modelLabel', 'pairCode', 'stripNoise',
+  'defaultEndpoint', 'defaultMaxChars', 'stampLabel'
 ]
 const mod = new Function(src + '\nreturn {' + names.join(',') + '};')()
 
@@ -116,6 +117,17 @@ check('newest first', h2[0].source, 'Haus')
 check('cap respected', mod.pushHistory(h2, mod.makeEntry('x', 'y', { source: 'de', target: 'ru' }, 3), 2).length, 2)
 check('history json parses', mod.parseHistory(JSON.stringify(h2)).length, 2)
 check('junk history is empty', mod.parseHistory('nope').length, 0)
+
+// ---- defaults the settings screen offers as a hint
+check('endpoint hint equals the stored default', mod.defaultEndpoint(), mod.parseConfig('{}').endpoint)
+check('limit hint equals the stored default', mod.defaultMaxChars(), mod.parseConfig('{}').maxChars)
+
+// ---- history stamp label
+check('no stamp shows nothing', mod.stampLabel(0), '')
+check('junk stamp shows nothing', mod.stampLabel('x'), '')
+check('today shows the time', /^\d{2}:\d{2}$/.test(mod.stampLabel(Date.now())), true)
+check('older shows day and time',
+  /^\d{2}\.\d{2} \d{2}:\d{2}$/.test(mod.stampLabel(Date.now() - 3 * 86400000)), true)
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

@@ -9,9 +9,11 @@ The README is the page a stranger reads once. This file carries the rest.
 | `manifest.json` | Plugin manifest, `bar-widget` kind, entry point `BarWidget.qml` |
 | `BarWidget.qml` | Bar glyph, panel host, IPC routes, selection reader |
 | `Panel.qml` | Popup: input, translation, settings, language picker, history |
+| `IconButton.qml` | One icon: frame, hover and pressed fill, glyph, optical offset, click |
 | `Model.js` | Request building, reply parsing, language and history helpers |
 | `install.sh` | Copies the files into the plugin directory and places the widget |
-| `scripts/test-model.js` | Execution test for `Model.js`, 54 assertions |
+| `scripts/test-model.js` | Execution test for `Model.js`, 64 assertions |
+| `scripts/qml-binding-check.py` | Fails on one property bound twice in one object |
 
 `Panel.qml` is loaded by `BarWidget.qml` through a `Loader`, so the manifest
 declares one kind, not two.
@@ -64,6 +66,33 @@ the panel is reached through the host route `omarchy-shell shell toggle
 L1-translator`. The widget exposes no route of its own, and none that reads the
 selection.
 
+## The pair line carries one action
+
+The status line names the pair (`DE → RU · model`). One icon sits at its right
+end and changes meaning with the state:
+
+1. After a translation it is `⇄`: the answer becomes the input, the pair turns
+   round, and the reverse is translated. The new target language is written to
+   `shell.json` at the same time.
+2. After a failure it is `↻`: the same input is sent again.
+
+The two states are exclusive, so the row never shows two icons, and `Enter` in
+the input line is the same retry.
+
+## Icons
+
+Every icon is one `IconButton` instance. The frame, its radius, the hover and
+pressed fill, the border and the glyph's optical offset live in that one file,
+so a frame cannot differ from its neighbour in size or inset.
+
+- A framed button takes `fieldHeight` from the panel's own token — the height of
+  the input field — so a button and the field beside it form one strip.
+- A glyph is centred in its box with `AlignHCenter`/`AlignVCenter`; the optical
+  offset (`glyphOffsetX`, `glyphOffsetY`) is per glyph, because a Nerd Font
+  paints past its advance box.
+- A bare button (`framed: false`) draws the glyph only: the eye, the chevron,
+  the clear cross, the swap and the retry.
+
 ## Tests
 
 ```sh
@@ -78,8 +107,19 @@ nothing but Node.
 
 ## Verification limits
 
-Two layers run anywhere: this suite, and `omarchy plugin validate <folder>` from
-the Omarchy installation itself.
+Three layers run anywhere: this suite, the binding check, and `omarchy plugin
+validate <folder>` from the Omarchy installation itself.
+
+```sh
+node scripts/test-model.js
+python3 scripts/qml-binding-check.py Panel.qml IconButton.qml BarWidget.qml
+```
+
+The binding check covers the defect Quickshell reports as one line and no
+location — `Property value set multiple times` — which keeps the whole panel
+shut while the host route still answers. It is a heuristic: a brace inside a
+string literal, or a JS object literal in a block it does not recognise as JS,
+can mislead it.
 
 `qmllint` is the third layer and it needs the running shell:
 

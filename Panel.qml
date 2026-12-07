@@ -88,7 +88,7 @@ Panel {
   readonly property string configPath: Quickshell.env("HOME")
     + "/.config/omarchy/plugins/" + root.moduleName + "/config.json"
   readonly property string historyPath: Quickshell.env("HOME")
-    + "/.local/state/omarchy/L1-translator-history.json"
+    + "/.local/state/omarchy/" + root.moduleName + "-history.json"
 
   // ---- lifecycle ----------------------------------------------------------
 
@@ -362,6 +362,24 @@ Panel {
     copiedTimer.restart()
   }
 
+  // The reverse translation: the answer becomes the input and the pair turns
+  // round, so one click shows both directions.
+  function swapDirection() {
+    if (root.inputText === "" || root.outputText === "") return
+    var back = root.outputText
+    var pair = Model.resolvePair(root.inputText, root.targetLang)
+    root.targetLang = pair.source
+    root.persistSettings({ targetLang: pair.source })
+    root.translate(back)
+  }
+
+  // One more try with the same input: the key may be fixed, or the limit the
+  // provider asked for may have passed.
+  function retry() {
+    if (root.inputText === "") return
+    root.translate(root.inputText)
+  }
+
   function setTargetLang(code) {
     if (code === root.targetLang) {
       Qt.callLater(root.focusField)
@@ -526,51 +544,28 @@ Panel {
 
           // The gear shares the icon frame: same square, same offset, so the
           // three framed glyphs sit on one line down the panel.
-          Item {
+          // Two pixels in from the card corner: the card's own rounded corner
+          // clips a frame that sits exactly on it, and the frame then reads as
+          // a shape with one corner cut. Inside the corner it stays a square.
+          IconButton {
             id: settingsBox
-            // Two pixels in from the card corner: the card's own rounded corner
-            // clips a frame that sits exactly on it, and the frame then reads as
-            // a shape with one corner cut. Inside the corner it stays a square.
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.rightMargin: Style.spacing.xxs
             anchors.topMargin: Style.spacing.xxs
             width: root.fieldHeight
             height: root.fieldHeight
-
-            Rectangle {
-              anchors.fill: parent
-              radius: Style.cornerRadius
-              color: settingsHover.containsMouse ? Style.hoverFill : Style.normalFill
-              border.width: 1
-              border.color: settingsHover.containsMouse
-                ? Style.hoverBorderColor : Style.normalBorderColor
-            }
-
-            Text {
-              id: settingsIcon
-              anchors.centerIn: parent
-              anchors.horizontalCenterOffset: -2
-              anchors.verticalCenterOffset: 1
-              width: root.iconSide
-              height: root.iconSide
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              text: "\uf013"
-              textFormat: Text.PlainText
-              color: (root.settingsOpen || settingsHover.containsMouse)
-                ? root.contentForeground : root.dimForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.subtitle
-            }
-
-            MouseArea {
-              id: settingsHover
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.openSettings()
-            }
+            framed: true
+            glyph: "\uf013"
+            active: root.settingsOpen
+            glyphOffsetX: -2
+            glyphOffsetY: 1
+            glyphSide: root.iconSide
+            glyphSize: Style.font.subtitle
+            fontFamily: root.contentFontFamily
+            glyphColor: root.contentForeground
+            idleColor: root.dimForeground
+            onClicked: root.openSettings()
           }
         }
 
@@ -631,34 +626,27 @@ Panel {
               }
             }
 
-            Text {
+            IconButton {
               id: languageCaret
               anchors.right: languageField.right
               anchors.rightMargin: Style.spacing.xxs
               anchors.verticalCenter: languageField.verticalCenter
               width: root.fieldHeight
               height: root.fieldHeight
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              leftPadding: 0
-              rightPadding: 0
-              text: root.languageOpen ? "\uf078" : "\uf054"
-              textFormat: Text.PlainText
-              color: languageCaretHover.containsMouse ? root.contentForeground : root.dimForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.subtitle
-
-              MouseArea {
-                id: languageCaretHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  root.languageOpen = !root.languageOpen
-                  if (root.languageOpen) {
-                    root.languageQuery = ""
-                    languageField.text = ""
-                  }
+              framed: false
+              glyph: root.languageOpen ? "\uf078" : "\uf054"
+              glyphOffsetX: 0
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: {
+                root.languageOpen = !root.languageOpen
+                if (root.languageOpen) {
+                  root.languageQuery = ""
+                  languageField.text = ""
                 }
               }
             }
@@ -739,54 +727,43 @@ Panel {
               }
             }
 
-            Text {
+            IconButton {
               id: pasteKeyIcon
               anchors.right: showKeyIcon.left
               anchors.verticalCenter: keyField.verticalCenter
               width: root.iconSide
               height: root.fieldHeight
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              text: "\uf0ea"
-              textFormat: Text.PlainText
-              color: pasteKeyHover.containsMouse ? root.contentForeground : root.dimForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.subtitle
-
-              MouseArea {
-                id: pasteKeyHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: keyPasteReader.running = true
-              }
+              framed: false
+              glyph: "\uf0ea"
+              glyphOffsetX: 0
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: keyPasteReader.running = true
             }
 
-            Text {
+            IconButton {
               id: showKeyIcon
               anchors.right: keyField.right
               anchors.rightMargin: Style.spacing.xxs + 3
               anchors.verticalCenter: keyField.verticalCenter
               width: root.fieldHeight
               height: root.fieldHeight
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              leftPadding: 0
-              rightPadding: 0
-              text: root.showKey ? "\uf070" : "\uf06e"
-              textFormat: Text.PlainText
-              color: (root.showKey || showKeyHover.containsMouse)
-                ? root.contentForeground : root.dimForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.subtitle
-
-              MouseArea {
-                id: showKeyHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.showKey = !root.showKey
-              }
+              framed: false
+              glyph: "\uf06e"
+              activeGlyph: "\uf070"
+              active: root.showKey
+              glyphOffsetX: 0
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: root.showKey = !root.showKey
             }
           }
 
@@ -826,6 +803,65 @@ Panel {
             onEditingFinished: root.saveConfig({ fallbackModel: text.trim() })
           }
 
+          PanelSectionHeader {
+            width: parent.width
+            text: "Endpoint"
+            foreground: root.dimForeground
+            fontFamily: root.contentFontFamily
+          }
+
+          // Any OpenAI-compatible base works here, so the widget is not tied to
+          // one provider: the key, the model and the address are one set.
+          TextField {
+            id: endpointField
+            width: parent.width
+            text: root.config.endpoint
+            placeholderText: Model.defaultEndpoint()
+            foreground: root.contentForeground
+            font.family: root.contentFontFamily
+            inputMethodHints: Qt.ImhNoPredictiveText
+            onEditingFinished: {
+              var value = text.trim()
+              root.saveConfig({ endpoint: value === "" ? Model.defaultEndpoint() : value })
+              text = root.config.endpoint
+            }
+          }
+
+          PanelSectionHeader {
+            width: parent.width
+            text: "Character limit"
+            foreground: root.dimForeground
+            fontFamily: root.contentFontFamily
+          }
+
+          TextField {
+            id: maxCharsField
+            width: parent.width
+            text: String(root.config.maxChars)
+            placeholderText: String(Model.defaultMaxChars())
+            foreground: root.contentForeground
+            font.family: root.contentFontFamily
+            inputMethodHints: Qt.ImhDigitsOnly
+            onEditingFinished: {
+              var value = parseInt(text, 10)
+              if (value > 0) root.saveConfig({ maxChars: value })
+              // A number the file cannot hold leaves the stored value alone, so
+              // the field shows what is actually in force.
+              text = String(root.config.maxChars)
+            }
+          }
+
+          Text {
+            width: parent.width
+            text: root.configProblem
+            visible: root.configProblem !== ""
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            color: Commons.Color.urgent
+            font.family: root.contentFontFamily
+            font.pixelSize: Style.font.caption
+          }
+
 
         }
 
@@ -846,47 +882,24 @@ Panel {
             width: parent.width
             height: inputField.height
 
-            Item {
+            IconButton {
               id: pasteIconBox
               width: root.fieldHeight
               height: root.fieldHeight
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
-
-              Rectangle {
-                anchors.fill: parent
-                radius: Style.cornerRadius
-                color: pasteHover.pressed ? Style.pressedFill
-                  : (pasteHover.containsMouse ? Style.hoverFill : Style.normalFill)
-                border.width: 1
-                border.color: pasteHover.containsMouse
-                  ? Style.hoverBorderColor : Style.normalBorderColor
-              }
-
-              Text {
-                id: pasteIcon
-                anchors.centerIn: parent
-                anchors.horizontalCenterOffset: -2
-                anchors.verticalCenterOffset: 0
-                width: root.iconSide
-                height: root.iconSide
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: root.pasted ? "\uf00c" : "\uf0ea"
-                textFormat: Text.PlainText
-                color: (root.pasted || pasteHover.containsMouse || pasteHover.pressed)
-                  ? root.contentForeground : root.dimForeground
-                font.family: root.contentFontFamily
-                font.pixelSize: Style.font.subtitle
-              }
-
-              MouseArea {
-                id: pasteHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.pasteFromClipboard()
-              }
+              framed: true
+              glyph: "\uf0ea"
+              activeGlyph: "\uf00c"
+              active: root.pasted
+              glyphOffsetX: -2
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: root.pasteFromClipboard()
             }
 
             TextField {
@@ -917,7 +930,7 @@ Panel {
 
             // Erase what the line holds. It appears only while there is text, so
             // the row keeps one click target when the field is empty.
-            Text {
+            IconButton {
               id: clearIcon
               // same box and same inset as the gear, so both glyph centres land
               // on one vertical line down the right side of the panel
@@ -927,34 +940,65 @@ Panel {
               width: root.fieldHeight
               height: root.fieldHeight
               visible: inputField.text !== ""
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              text: "\uf00d"
-              textFormat: Text.PlainText
-              color: clearHover.containsMouse ? root.contentForeground : root.dimForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.subtitle
-
-              MouseArea {
-                id: clearHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.clearInput()
-              }
+              framed: false
+              glyph: "\uf00d"
+              glyphOffsetX: 0
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: root.clearInput()
             }
           }
 
-          // ---- status
-          Text {
+          // ---- status, and the one action that belongs to it
+          // The pair line owns the swap: a click sends the answer back the way
+          // it came. A failed run puts a retry in the same slot, and only one
+          // of the two is ever shown, so the row never carries two icons.
+          Item {
+            id: statusRow
             width: parent.width
             visible: root.statusLine !== ""
-            text: root.statusLine
-            textFormat: Text.PlainText
-            wrapMode: Text.WordWrap
-            color: root.failed ? Commons.Color.urgent : root.dimForeground
-            font.family: root.contentFontFamily
-            font.pixelSize: Style.font.bodySmall
+            height: Math.max(statusText.implicitHeight,
+              statusAction.visible ? root.fieldHeight : 0)
+
+            Text {
+              id: statusText
+              anchors.left: parent.left
+              anchors.right: statusAction.left
+              anchors.rightMargin: Style.spacing.sm
+              anchors.verticalCenter: parent.verticalCenter
+              text: root.statusLine
+              textFormat: Text.PlainText
+              wrapMode: Text.WordWrap
+              color: root.failed ? Commons.Color.urgent : root.dimForeground
+              font.family: root.contentFontFamily
+              font.pixelSize: Style.font.bodySmall
+            }
+
+            IconButton {
+              id: statusAction
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              visible: root.failed || root.outputText !== ""
+              width: root.fieldHeight
+              height: root.fieldHeight
+              framed: false
+              glyph: root.failed ? "\uf021" : "\uf362"
+              glyphOffsetX: 0
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: {
+                if (root.failed) root.retry()
+                else root.swapDirection()
+              }
+            }
           }
 
           // ---- translation
@@ -972,7 +1016,7 @@ Panel {
             // box on its own. It is centred on the first line of the text, so the
             // copy glyph and the check share one frame. The fill and the pointer
             // area reach two pixels past the box on every side.
-            Item {
+            IconButton {
               id: copyIconBox
               width: root.fieldHeight
               height: root.fieldHeight
@@ -980,41 +1024,18 @@ Panel {
               anchors.top: outputBody.top
               anchors.topMargin: Math.max(0, Math.round(
                 (outputBody.contentHeight / Math.max(1, outputBody.lineCount) - root.fieldHeight) / 2))
-
-              Rectangle {
-                anchors.fill: parent
-                radius: Style.cornerRadius
-                color: copyHover.pressed ? Style.pressedFill
-                  : (copyHover.containsMouse ? Style.hoverFill : Style.normalFill)
-                border.width: 1
-                border.color: copyHover.containsMouse
-                  ? Style.hoverBorderColor : Style.normalBorderColor
-              }
-
-              Text {
-                id: copyIcon
-                anchors.centerIn: parent
-                anchors.horizontalCenterOffset: -2
-                anchors.verticalCenterOffset: 0
-                width: root.iconSide
-                height: root.iconSide
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: root.copied ? "\uf00c" : "\uf24d"
-                textFormat: Text.PlainText
-                color: (root.copied || copyHover.containsMouse || copyHover.pressed)
-                  ? root.contentForeground : root.dimForeground
-                font.family: root.contentFontFamily
-                font.pixelSize: Style.font.subtitle
-              }
-
-              MouseArea {
-                id: copyHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.copyFromIcon()
-              }
+              framed: true
+              glyph: "\uf24d"
+              activeGlyph: "\uf00c"
+              active: root.copied
+              glyphOffsetX: -2
+              glyphOffsetY: 0
+              glyphSide: root.iconSide
+              glyphSize: Style.font.subtitle
+              fontFamily: root.contentFontFamily
+              glyphColor: root.contentForeground
+              idleColor: root.dimForeground
+              onClicked: root.copyFromIcon()
             }
 
             TextEdit {
@@ -1102,11 +1123,28 @@ Panel {
               }
 
               Text {
-                id: historyLabel
+                id: historyStamp
+                anchors.right: parent.right
+                anchors.rightMargin: Style.space(4)
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Style.space(8)
-                x: Style.space(4)
-                text: Model.preview(modelData.source, 48) + "  →  " + Model.preview(modelData.translation, 48)
+                width: implicitWidth
+                text: (String(modelData.pair || "") === ""
+                  ? "" : String(modelData.pair).toUpperCase() + " · ")
+                  + Model.stampLabel(modelData.stamp)
+                textFormat: Text.PlainText
+                color: Util.alpha(root.barForeground, 0.5)
+                font.family: root.contentFontFamily
+                font.pixelSize: Style.font.caption
+              }
+
+              Text {
+                id: historyLabel
+                anchors.left: parent.left
+                anchors.right: historyStamp.left
+                anchors.leftMargin: Style.space(4)
+                anchors.rightMargin: Style.spacing.sm
+                anchors.verticalCenter: parent.verticalCenter
+                text: Model.preview(modelData.source, 44) + "  →  " + Model.preview(modelData.translation, 44)
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: root.dimForeground

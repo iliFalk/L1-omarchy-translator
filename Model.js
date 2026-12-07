@@ -63,6 +63,16 @@ function languages() {
   return LANGUAGES
 }
 
+// The two values the settings screen needs as a hint, so the panel holds no
+// copy of a default the model owns.
+function defaultEndpoint() {
+  return DEFAULT_ENDPOINT
+}
+
+function defaultMaxChars() {
+  return DEFAULT_MAX_CHARS
+}
+
 function languageList() {
   return LANGUAGE_LIST
 }
@@ -427,6 +437,25 @@ function parseHistory(raw) {
     })
   }
   return list
+}
+
+// The history row says when it ran: the time for today, the day and the time
+// for anything older, nothing for an entry the store wrote without a stamp.
+function stampLabel(stamp) {
+  var value = Number(stamp) || 0
+  if (value <= 0) return ""
+  var when = new Date(value)
+  var hours = String(when.getHours())
+  var minutes = String(when.getMinutes())
+  var time = (hours.length < 2 ? "0" + hours : hours) + ":" + (minutes.length < 2 ? "0" + minutes : minutes)
+  var now = new Date()
+  var today = when.getFullYear() === now.getFullYear()
+    && when.getMonth() === now.getMonth()
+    && when.getDate() === now.getDate()
+  if (today) return time
+  var day = String(when.getDate())
+  var month = String(when.getMonth() + 1)
+  return (day.length < 2 ? "0" + day : day) + "." + (month.length < 2 ? "0" + month : month) + " " + time
 }
 
 // Newest first, an identical pair moved to the top rather than repeated.

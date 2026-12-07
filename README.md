@@ -41,6 +41,8 @@ To remove the widget: `bash start.sh --uninstall`. It disables the plugin, remov
 | bar glyph | opens the popup with the text from before |
 | paste icon | fills the line from the clipboard and translates at once |
 | copy icon | copies the translation again |
+| ⇄ on the pair line | translates the answer back, and the pair turns round |
+| ↻ on the pair line | repeats the request after a failure |
 | `History` | folds the last twenty pairs open; a click brings one back |
 | `Enter`, `Esc` | translates the typed line, closes the popup |
 
@@ -51,9 +53,11 @@ The target language is not a setting you must find: `RU`, `DE`, `EN` sit in the 
 | Path | Holds |
 |---|---|
 | `~/.config/omarchy/plugins/L1-translator/config.json` | `apiKey`, `model`, `fallbackModel`, `endpoint`, `maxChars` |
-| the popup's gear icon | the same fields, and a searchable list of 42 target languages |
+| the popup's gear icon | the same five fields, and a searchable list of 42 target languages |
 | the widget entry in `shell.json` | target language, bar glyph, nothing else |
-| `~/.local/state/omarchy/L1-translator-history.json` | the last twenty pairs |
+| `~/.local/state/omarchy/L1-translator-history.json` | the last twenty pairs, with pair and time |
+
+`endpoint` takes any OpenAI-compatible base (`https://host/v1`) or the full chat path, so the widget is not tied to one provider: change the address together with the key and the model name.
 
 ## Docs
 
