@@ -30,7 +30,7 @@ WIDTH = 512
 # The ink box inside the source's 1024 viewBox, measured from a render of
 # l1-icon.svg (the alpha bounding box, in source units). Re-measure after editing
 # paths: render the SVG at 512 px and double the box that the alpha channel gives.
-INK_BOX = (131, 180, 762, 645)
+INK_BOX = (191, 219, 636, 585)
 PAD = 0.02
 # light ink is what a dark bar shows, dark ink what a light bar shows
 INKS = (('l1-icon-light.png', '#f5f5f5'), ('l1-icon-dark.png', '#101315'))

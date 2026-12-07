@@ -151,7 +151,7 @@ check('the ring is the three visible chips', mod.languages().length, 3)
 
 // ---- the mark's ratio (the PNG is cropped to the ink, not to a square)
 check('the mark is wider than it is tall', mod.markAspect() > 1, true)
-check('the ratio matches the shipped PNG', Math.abs(mod.markAspect() - 512 / 433) < 0.01, true)
+check('the ratio matches the shipped PNG', Math.abs(mod.markAspect() - 512 / 471) < 0.01, true)
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

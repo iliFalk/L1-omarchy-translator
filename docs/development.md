@@ -11,7 +11,7 @@ The README is the page a stranger reads once. This file carries the rest.
 | `Panel.qml` | Popup: input, translation, settings, language picker, history |
 | `IconButton.qml` | One icon: frame, hover and pressed fill, glyph, optical offset, click |
 | `l1-icon.svg` | The L1 mark, source of truth for the two PNGs |
-| `l1-icon-light.png`, `l1-icon-dark.png` | The same mark in the two inks, 512 × 433, cropped to the ink |
+| `l1-icon-light.png`, `l1-icon-dark.png` | The same mark in the two inks, 512 × 471, cropped to the ink |
 | `Model.js` | Request building, reply parsing, language and history helpers |
 | `install.sh` | Copies the files into the plugin directory and places the widget |
 | `scripts/test-model.js` | Execution test for `Model.js`, 77 assertions |
@@ -77,15 +77,14 @@ PNGs — `l1-icon-light.png` (light ink) for a dark bar, `l1-icon-dark.png` (dar
 light one — and the widget picks one
 by the bar's foreground: `Model.isLightInk` on its Rec. 709 brightness.
 
-- The PNG is cropped to the ink and keeps the mark's ratio (512 × 433, 1.181), and
+- The PNG is cropped to the ink and keeps the mark's ratio (512 × 471, 1.087), and
   the widget sizes its box from `Model.markAspect`: `markSize` is the height the mark
   is painted at, not a square it is fitted into. Baking the source's square viewBox
   into the file would shrink the mark twice.
 - The bar paints it at `Style.bar.iconSize` (12), so it sits level with the glyphs
-  beside it — heavier marks read as too large in a bar this slim. This mark is
-  outlined: at ink height 12 the top bar and both stems stay separate but the edges
-  soften; at 14 the strokes are crisp. `markSize` in the `shell.json` entry overrides
-  the height, and the ink ratio is 1.181 (762 × 645 in the source).
+  beside it — heavier marks read as too large in a bar this slim. This mark is a
+  filled calligraphic pair: at ink height 12 its strokes hold, and `markSize` in the
+  `shell.json` entry overrides the height.
 - The popup header gives it the chip row's own height (`iconSide`, 20), at 75 %
   opacity, so it stays service ink like the pair line under it.
 - `icon` in the `shell.json` entry puts a font glyph in both places instead, and is
