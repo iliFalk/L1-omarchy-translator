@@ -103,11 +103,11 @@ function nextChip(code) {
   return LANGUAGES[(at + 1) % LANGUAGES.length].code
 }
 
-// The mark's ink ratio (width / height), measured from icon.svg and baked into
+// The mark's ink ratio (width / height): 640 x 634 in icon.svg, baked into
 // the two PNGs. The bar and the header size their box from it, so `markSize`
 // means the height the mark is actually painted at, not a square it is fitted
 // into.
-var MARK_ASPECT = 1.585
+var MARK_ASPECT = 1.010
 
 function markAspect() {
   return MARK_ASPECT

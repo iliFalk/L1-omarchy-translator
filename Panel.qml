@@ -97,11 +97,11 @@ Panel {
     root.barForeground.r, root.barForeground.g, root.barForeground.b)
   readonly property url markSource: Qt.resolvedUrl(
     root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
-  // The header box is the input field's height wide; the mark fits it and keeps
-  // its own ratio, so it reads at the same weight as the chips beside it.
-  readonly property int headerMarkWidth: root.fieldHeight
-  readonly property int headerMarkHeight: Math.round(
-    root.headerMarkWidth / Model.markAspect())
+  // The header mark fits the chip row's own height, so it reads at the weight of
+  // the chips beside it instead of over them.
+  readonly property int headerMarkHeight: root.iconSide
+  readonly property int headerMarkWidth: Math.round(
+    root.headerMarkHeight * Model.markAspect())
 
   readonly property string configPath: Quickshell.env("HOME")
     + "/.config/omarchy/plugins/" + root.moduleName + "/config.json"

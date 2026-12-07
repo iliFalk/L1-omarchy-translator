@@ -26,12 +26,13 @@ BarWidget {
     ? root.bar.barForeground : Commons.Color.foreground
   readonly property bool lightInk: Model.isLightInk(root.markInk.r, root.markInk.g, root.markInk.b)
   readonly property url markSource: Qt.resolvedUrl(root.lightInk ? "icon-on-dark.png" : "icon-on-light.png")
-  // Sixteen logical pixels — the shell's icon canvas. At the shell's glyph
-  // target of 12 this drawing's strokes land under a pixel wide and it reads as
-  // a blob, so the mark takes the whole canvas instead of the glyph size.
+  // Twelve logical pixels — the shell's own glyph size, so the mark sits level
+  // with the icons beside it. Measured on a strip of ink heights 9 to 16, the
+  // drawing resolves as L1 from 12 up; heavier marks in this bar read as too
+  // large. `markSize` overrides the height.
   readonly property int markSize: {
     var asked = Number(setting("markSize", 0))
-    return asked > 0 ? asked : Style.bar.iconCanvas
+    return asked > 0 ? asked : Style.bar.iconSize
   }
   // The mark is not square: its box takes the height `markSize` promises and
   // the width its own ratio gives, so it is painted at the size it was drawn at.

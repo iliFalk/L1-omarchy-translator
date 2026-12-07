@@ -29,7 +29,7 @@ WIDTH = 512
 # The ink box inside the source's 1024 viewBox, measured from a render of
 # icon.svg (the alpha bounding box, in source units). Re-measure after editing
 # paths: render the SVG at 512 px and double the box that the alpha channel gives.
-INK_BOX = (184, 300, 656, 414)
+INK_BOX = (191, 168, 640, 634)
 PAD = 0.02
 INKS = (('icon-on-dark.png', '#f5f5f5'), ('icon-on-light.png', '#101315'))
 

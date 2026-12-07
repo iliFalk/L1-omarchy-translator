@@ -11,7 +11,7 @@ The README is the page a stranger reads once. This file carries the rest.
 | `Panel.qml` | Popup: input, translation, settings, language picker, history |
 | `IconButton.qml` | One icon: frame, hover and pressed fill, glyph, optical offset, click |
 | `icon.svg` | The L1 mark, source of truth for the two PNGs |
-| `icon-on-dark.png`, `icon-on-light.png` | The same mark in the two inks, 512 × 323, cropped to the ink |
+| `icon-on-dark.png`, `icon-on-light.png` | The same mark in the two inks, 512 × 507, cropped to the ink |
 | `Model.js` | Request building, reply parsing, language and history helpers |
 | `install.sh` | Copies the files into the plugin directory and places the widget |
 | `scripts/test-model.js` | Execution test for `Model.js`, 77 assertions |
@@ -76,15 +76,16 @@ an SVG file of the plugin's own, so `scripts/make-icon.py` renders the mark into
 PNGs — light ink for a dark bar, dark ink for a light one — and the widget picks one
 by the bar's foreground: `Model.isLightInk` on its Rec. 709 brightness.
 
-- The PNG is cropped to the ink and keeps the mark's ratio (512 × 323, 1.585), and
+- The PNG is cropped to the ink and keeps the mark's ratio (512 × 507, 1.010), and
   the widget sizes its box from `Model.markAspect`: `markSize` is the height the mark
   is painted at, not a square it is fitted into. Baking the source's square viewBox
   into the file would shrink the mark twice.
-- The bar paints it at `Style.bar.iconCanvas` (16) tall, about 25 wide. Measured on a
-  strip of ink heights 10/12/14/16/18 px, the mark is clean from 14 up; `markSize` in
-  the `shell.json` entry overrides the height.
-- The popup header fits the same file into the input field's height (24 wide, 15
-  tall), at 75 % opacity, so it stays service ink like the pair line under it.
+- The bar paints it at `Style.bar.iconSize` (12), so it sits level with the glyphs
+  beside it. Measured on a strip of ink heights 9/10/11/12/13/14/16 px, the mark
+  resolves as L1 from 12 up, and anything heavier reads as too large in a bar this
+  slim; `markSize` in the `shell.json` entry overrides the height.
+- The popup header gives it the chip row's own height (`iconSide`, 20), at 75 %
+  opacity, so it stays service ink like the pair line under it.
 - `icon` in the `shell.json` entry puts a font glyph in both places instead, and is
   the fallback when a theme cannot draw an image.
 
