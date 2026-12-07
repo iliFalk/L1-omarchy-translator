@@ -10,7 +10,7 @@ const names = [
   'instructionPrompt', 'isShortPhrase', 'stripStress', 'requestBody', 'parseReply',
   'errorFromBody', 'cleanText', 'preview', 'makeEntry', 'parseHistory', 'pushHistory',
   'parseConfig', 'completionsUrl', 'modelLabel', 'pairCode', 'stripNoise',
-  'defaultEndpoint', 'defaultMaxChars', 'stampLabel', 'isLightInk'
+  'defaultEndpoint', 'defaultMaxChars', 'stampLabel', 'isLightInk', 'nextChip', 'languages'
 ]
 const mod = new Function(src + '\nreturn {' + names.join(',') + '};')()
 
@@ -135,6 +135,19 @@ check('a dark foreground takes the dark ink', mod.isLightInk(0.06, 0.07, 0.08), 
 check('white takes the light ink', mod.isLightInk(1, 1, 1), true)
 check('black takes the dark ink', mod.isLightInk(0, 0, 0), false)
 check('a missing colour keeps the light ink', mod.isLightInk(undefined, undefined, undefined), true)
+
+// ---- the ring a chip click walks
+check('a click on RU steps to DE', mod.nextChip('ru'), 'de')
+check('a click on DE steps to EN', mod.nextChip('de'), 'en')
+check('the last chip wraps to the first', mod.nextChip('en'), 'ru')
+check('the code is case-insensitive', mod.nextChip('DE'), 'en')
+check('a language off the ring starts it', mod.nextChip('fr'), 'ru')
+check('junk starts the ring', mod.nextChip(''), 'ru')
+const ring = []
+let at = 'en'
+for (let i = 0; i < 6; i++) { at = mod.nextChip(at); ring.push(at) }
+check('six clicks cycle the ring', ring, ['ru', 'de', 'en', 'ru', 'de', 'en'])
+check('the ring is the three visible chips', mod.languages().length, 3)
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

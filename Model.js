@@ -89,6 +89,20 @@ function isKnownLanguage(code) {
   return languageIndex(code) >= 0
 }
 
+// The chip row is a ring: a click moves to the language after the one in force,
+// and the last chip wraps to the first. RU -> DE -> EN -> RU.
+function nextChip(code) {
+  var value = String(code || "").toLowerCase()
+  var at = -1
+  for (var i = 0; i < LANGUAGES.length; i++) {
+    if (LANGUAGES[i].code === value) at = i
+  }
+  // A language chosen from the long list is not on the ring: the next click
+  // starts the ring at its first chip.
+  if (at < 0) return LANGUAGES[0].code
+  return LANGUAGES[(at + 1) % LANGUAGES.length].code
+}
+
 // The picker filters on the code and on the English name at once. A code
 // prefix is a deliberate address, so those rows come first: typing "fr" must
 // not put Afrikaans above French.

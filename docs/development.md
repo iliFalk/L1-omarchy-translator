@@ -14,7 +14,7 @@ The README is the page a stranger reads once. This file carries the rest.
 | `icon-on-dark.png`, `icon-on-light.png` | The same mark in the two inks, 512 px, transparent |
 | `Model.js` | Request building, reply parsing, language and history helpers |
 | `install.sh` | Copies the files into the plugin directory and places the widget |
-| `scripts/test-model.js` | Execution test for `Model.js`, 69 assertions |
+| `scripts/test-model.js` | Execution test for `Model.js`, 77 assertions |
 | `scripts/qml-binding-check.py` | Fails on one property bound twice in one object |
 | `scripts/make-icon.py` | Renders `icon.svg` into both inks |
 
@@ -86,6 +86,24 @@ by the bar's foreground: `Model.isLightInk` on its Rec. 709 brightness.
   stays service ink like the pair line under it.
 - `icon` in the `shell.json` entry puts a font glyph in both places instead, and is
   the fallback when a theme cannot draw an image.
+
+## The chip ring
+
+The three chips above the input are one control on a ring, not three targets:
+the highlighted chip is the language in force, and a click moves one step
+further — RU → DE → EN → RU — then translates the text into that language.
+
+- `Model.nextChip` owns the order and the wrap; the panel owns the state.
+- Each click carries the previous answer as its input, so a run of clicks relays
+  the line round the ring. `chainTextLang` records the language the answer is in;
+  `setInput` clears it, because new text on the line is not that answer.
+- A hop into the language the text is already in asks the provider for a no-op,
+  so the ring steps over it.
+- A click on an empty line only moves the chip. A failed hop keeps the last good
+  answer on screen and puts the provider's words in the pair line.
+- A click also cancels whatever request is in flight: `requestSerial` is the only
+  proof that a reply still belongs to the current hop.
+- Every hop is one history entry, so an intermediate step stays one click away.
 
 ## The pair line carries one action
 

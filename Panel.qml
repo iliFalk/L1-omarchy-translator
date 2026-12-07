@@ -59,6 +59,9 @@ Panel {
   // True only between an open and the first text that open receives: it says
   // the panel may read the primary selection itself.
   property bool autoRead: false
+  // The language the answer on screen is in: a click on a chip relays from it,
+  // and an empty value means the line has not been translated yet.
+  property string chainTextLang: ""
 
   // ---- one layout scale for the whole panel -------------------------------
   // One inset, one row gap, one icon square. Every row below reads these and
@@ -208,6 +211,8 @@ Panel {
 
   function setInput(value) {
     root.inputText = String(value || "")
+    // New text on the line: the answer on screen belongs to the old one.
+    root.chainTextLang = ""
     var content = panel.loadedContent
     if (content && content.fieldItem) content.fieldItem.text = root.inputText
   }
@@ -323,10 +328,94 @@ Panel {
         return
       }
       root.outputText = result.text
+      root.chainTextLang = pair.target
       root.statusLine = root.pairLabel(pair) + " · " + Model.modelLabel(result.model)
         + (result.fallback ? " · fallback" : "")
         + (result.truncated ? " · truncated at 8000 characters" : "")
       root.remember(text, result.text, pair)
+      root.copyOutput()
+    })
+  }
+
+  // ---- the ring -----------------------------------------------------------
+  // The chip row is a ring, not a set of targets: a click moves one language
+  // further than the panel is now — RU -> DE -> EN -> RU — and translates the
+  // text into it. Each click takes the previous answer as its input, so a run of
+  // clicks relays the text round the ring. The chip the row highlights is the
+  // language in force, every hop lands in the history, and the ring steps over
+  // the language the text is already in, because that hop would be a no-op.
+
+  // The text a click carries: the answer, unless the line was typed again since.
+  function chipText() {
+    var content = panel.loadedContent
+    var typed = content && content.fieldItem
+      ? String(content.fieldItem.text || "") : root.inputText
+    if (root.outputText !== "" && typed === root.inputText) return root.outputText
+    return typed
+  }
+
+  function stepChain() {
+    var text = root.chipText()
+
+    // An empty line has nothing to carry round: the click only moves the chip.
+    if (text === "") {
+      var chosen = Model.nextChip(root.targetLang)
+      root.targetLang = chosen
+      root.persistSettings({ targetLang: chosen })
+      Qt.callLater(root.focusField)
+      return
+    }
+
+    if (String(root.config.apiKey) === "") {
+      root.busy = false
+      root.failed = true
+      root.outputText = ""
+      root.statusLine = "No key: fill in " + root.configPath
+      return
+    }
+
+    var carriesAnswer = root.outputText !== "" && text === root.outputText
+    var source = carriesAnswer && root.chainTextLang !== ""
+      ? root.chainTextLang : Model.detectSource(text)
+    var target = Model.nextChip(root.targetLang)
+    var guard = 0
+    while (target === source && guard < 4) {
+      target = Model.nextChip(target)
+      guard += 1
+    }
+
+    root.autoRead = false
+    // A new click cancels whatever is in flight: the serial is the only proof a
+    // reply still belongs to this hop.
+    root.requestSerial += 1
+    var serial = root.requestSerial
+    var pair = { source: source, target: target }
+    root.busy = true
+    root.failed = false
+    root.targetLang = target
+    root.statusLine = root.pairLabel(pair) + " · translating…"
+
+    Model.send(root.config, text, pair, function(result) {
+      if (serial !== root.requestSerial) return
+      root.busy = false
+      root.failed = !result.ok
+
+      if (!result.ok) {
+        // The previous answer stays on screen: a failed hop leaves the last
+        // good text where it was.
+        if (!carriesAnswer) root.outputText = ""
+        root.statusLine = root.pairLabel(pair) + " failed · " + result.error
+        return
+      }
+
+      root.outputText = result.text
+      root.chainTextLang = target
+      root.targetLang = target
+      root.persistSettings({ targetLang: target })
+      root.remember(text, result.text, pair)
+      root.statusLine = root.pairLabel(pair) + " · " + Model.modelLabel(result.model)
+        + (result.fallback ? " · fallback" : "")
+        + (result.truncated ? " · truncated at 8000 characters" : "")
       root.copyOutput()
     })
   }
@@ -345,6 +434,7 @@ Panel {
     if (!entry) return
     root.setInput(entry.source)
     root.outputText = String(entry.translation || "")
+    root.chainTextLang = String(entry.pair || "").split("-")[1] || ""
     root.failed = false
     root.statusLine = String(entry.pair || "").toUpperCase()
     root.copyOutput()
@@ -562,7 +652,9 @@ Panel {
                 selected: root.targetLang === modelData.code
                 fontSize: Style.font.bodySmall
                 foreground: root.contentForeground
-                onClicked: root.setTargetLang(modelData.code)
+                // Any chip steps the ring one language further from the one the
+                // row highlights: RU → DE → EN → RU.
+                onClicked: root.stepChain()
               }
             }
           }

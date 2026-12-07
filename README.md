@@ -41,12 +41,15 @@ To remove the widget: `bash start.sh --uninstall`. It disables the plugin, remov
 | bar mark | opens the popup with the text from before |
 | paste icon | fills the line from the clipboard and translates at once |
 | copy icon | copies the translation again |
+| `RU` `DE` `EN` chips | each click steps the ring one language further and relays the text into it |
 | ⇄ on the pair line | translates the answer back, and the pair turns round |
 | ↻ on the pair line | repeats the request after a failure |
 | `History` | folds the last twenty pairs open; a click brings one back |
 | `Enter`, `Esc` | translates the typed line, closes the popup |
 
 The target language is not a setting you must find: `RU`, `DE`, `EN` sit in the popup, and the gear carries the other 39.
+
+The three chips are a ring, not three buttons: the highlighted chip is the language in force, and any click moves one step further — RU → DE → EN → RU — and translates the text into it. The next click relays the answer on, so a run of clicks carries the line round the ring; every hop lands in the history.
 
 ## Settings
 
